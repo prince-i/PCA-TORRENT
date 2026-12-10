@@ -1,0 +1,8 @@
+2026-12-08 18:28:59,296 [INFO] pca_torrent.engine: [ENGINE] PCA-TORRENT 1.0.0 engine initialized in portable mode.
+2026-12-08 18:29:06,406 [INFO] pca_torrent.engine: [ENGINE] Engine shutdown complete.
+2026-12-08 22:40:03,947 [INFO] pca_torrent.engine: [ENGINE] PCA-TORRENT 1.0.0 engine initialized in portable mode.
+2026-12-08 22:40:10,849 [INFO] pca_torrent.engine: [ENGINE] Engine shutdown complete.
+2026-12-09 15:18:27,774 [INFO] pca_torrent.engine: [ENGINE] PCA-TORRENT 1.0.0 engine initialized in portable mode.
+2026-12-09 15:18:40,527 [INFO] pca_torrent.engine: [TRANSFER] Added torrent: Admins (2015) [1080p] [WEBRip] [YTS.MX]
+2026-12-09 15:19:45,593 [INFO] pca_torrent.engine: [CONTROL] Removed 'Admins (2015) [1080p] [WEBRip] [YTS.MX]' and deleted local files.
+2026-12-09 15:19:46,814 [INFO] pca_torrent.engine: [ENGINE] Engine shutdown complete.

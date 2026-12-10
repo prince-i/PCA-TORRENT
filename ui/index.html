@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCA-TORRENT</title>
+  <link rel="stylesheet" href="vendor/materialize.min.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header z-depth-1">
+      <div class="header-brand">
+        <span class="brand-badge">
+          <i class="material-icons">downloading</i>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">PCA-TORRENT</span>
+          <span class="brand-sub">Portable BitTorrent</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-add-torrent" class="btn btn-small waves-effect waves-light primary-btn" title="Add Torrent File (Ctrl+O)">
+          <i class="material-icons left">note_add</i>Add Torrent
+        </button>
+        <button id="btn-add-magnet" class="btn btn-small waves-effect waves-light accent-btn modal-trigger" data-target="modal-magnet" title="Add Magnet Link (Ctrl+M)">
+          <i class="material-icons left">link</i>Magnet
+        </button>
+        <div class="action-divider"></div>
+        <button id="btn-resume" class="btn-flat btn-icon waves-effect waves-light" title="Resume Selected">
+          <i class="material-icons">play_arrow</i>
+        </button>
+        <button id="btn-pause" class="btn-flat btn-icon waves-effect waves-light" title="Pause Selected">
+          <i class="material-icons">pause</i>
+        </button>
+        <button id="btn-recheck" class="btn-flat btn-icon waves-effect waves-light" title="Force Recheck">
+          <i class="material-icons">fact_check</i>
+        </button>
+        <button id="btn-open-folder" class="btn-flat btn-icon waves-effect waves-light" title="Open Save Folder">
+          <i class="material-icons">folder_open</i>
+        </button>
+        <button id="btn-remove" class="btn-flat btn-icon waves-effect waves-light danger-icon" title="Remove Selected (Delete)">
+          <i class="material-icons">delete_outline</i>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <div class="search-box">
+          <i class="material-icons">search</i>
+          <input id="search-input" type="text" placeholder="Filter torrents..." autocomplete="off">
+        </div>
+        <button id="btn-theme-cycle" class="btn-flat btn-icon waves-effect waves-light" title="Switch Theme">
+          <i class="material-icons">palette</i>
+        </button>
+        <button id="btn-settings" class="btn-flat btn-icon waves-effect waves-light modal-trigger" data-target="modal-settings" title="Settings (Ctrl+,)">
+          <i class="material-icons">settings</i>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="app-sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Transfers</div>
+          <ul class="filter-list" id="filter-list">
+            <li class="filter-item active waves-effect" data-filter="all">
+              <i class="material-icons">list_alt</i>
+              <span>All Torrents</span>
+              <span class="filter-badge" id="count-all">0</span>
+            </li>
+            <li class="filter-item waves-effect" data-filter="downloading">
+              <i class="material-icons">arrow_downward</i>
+              <span>Downloading</span>
+              <span class="filter-badge" id="count-downloading">0</span>
+            </li>
+            <li class="filter-item waves-effect" data-filter="seeding">
+              <i class="material-icons">arrow_upward</i>
+              <span>Seeding</span>
+              <span class="filter-badge" id="count-seeding">0</span>
+            </li>
+            <li class="filter-item waves-effect" data-filter="completed">
+              <i class="material-icons">check_circle_outline</i>
+              <span>Completed</span>
+              <span class="filter-badge" id="count-completed">0</span>
+            </li>
+            <li class="filter-item waves-effect" data-filter="paused">
+              <i class="material-icons">pause_circle_outline</i>
+              <span>Paused</span>
+              <span class="filter-badge" id="count-paused">0</span>
+            </li>
+            <li class="filter-item waves-effect" data-filter="active">
+              <i class="material-icons">bolt</i>
+              <span>Active</span>
+              <span class="filter-badge" id="count-active">0</span>
+            </li>
+            <li class="filter-item waves-effect" data-filter="errored">
+              <i class="material-icons">error_outline</i>
+              <span>Errored</span>
+              <span class="filter-badge" id="count-errored">0</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-section sidebar-security-card">
+          <div class="sidebar-heading">Security &amp; Storage</div>
+          <div class="sec-row">
+            <span class="sec-label">Encryption</span>
+            <span class="chip-status chip-info" id="sidebar-enc">Enabled</span>
+          </div>
+          <div class="sec-row">
+            <span class="sec-label">Anonymous</span>
+            <span class="chip-status chip-muted" id="sidebar-anon">Off</span>
+          </div>
+          <div class="sec-row">
+            <span class="sec-label">IP Blocklist</span>
+            <span class="chip-status chip-muted" id="sidebar-blocklist">0 rules</span>
+          </div>
+          <div class="sec-row">
+            <span class="sec-label">Disk Free</span>
+            <span class="sec-value" id="sidebar-disk">--</span>
+          </div>
+          <div class="sidebar-bulk-actions">
+            <button id="btn-resume-all" class="btn-flat btn-small waves-effect full-btn">Resume All</button>
+            <button id="btn-pause-all" class="btn-flat btn-small waves-effect full-btn">Pause All</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="app-main">
+        <div class="transfer-pane" id="transfer-pane">
+          <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+            <div class="drop-overlay-card z-depth-2">
+              <i class="material-icons">file_upload</i>
+              <h6>Drop .torrent files or magnet links here</h6>
+              <p>Files are validated and sanitized before queuing</p>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state">
+            <i class="material-icons">cloud_download</i>
+            <h6>No torrents in queue</h6>
+            <p>Drag and drop a .torrent file here, or use Add Torrent / Magnet above.</p>
+          </div>
+
+          <div class="desktop-table-view">
+            <table class="torrent-table highlight" id="torrent-table">
+              <thead>
+                <tr>
+                  <th data-sort="name" class="sortable">Name</th>
+                  <th data-sort="size" class="sortable right-align">Size</th>
+                  <th data-sort="progress" class="sortable">Progress</th>
+                  <th data-sort="state" class="sortable">Status</th>
+                  <th data-sort="down_rate" class="sortable right-align">Down</th>
+                  <th data-sort="up_rate" class="sortable right-align">Up</th>
+                  <th data-sort="num_seeds" class="sortable center-align">Seeds / Peers</th>
+                  <th data-sort="eta" class="sortable right-align">ETA</th>
+                  <th data-sort="ratio" class="sortable right-align">Ratio</th>
+                </tr>
+              </thead>
+              <tbody id="torrent-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="mobile-cards-view" id="mobile-cards"></div>
+        </div>
+
+        <section class="inspector-pane z-depth-1" id="inspector-pane">
+          <div class="inspector-header">
+            <ul class="tabs inspector-tabs" id="inspector-tabs">
+              <li class="tab"><a class="active" href="#tab-general">General</a></li>
+              <li class="tab"><a href="#tab-files">Files</a></li>
+              <li class="tab"><a href="#tab-trackers">Trackers</a></li>
+              <li class="tab"><a href="#tab-peers">Peers</a></li>
+              <li class="tab"><a href="#tab-speed">Speed Graph</a></li>
+              <li class="tab"><a href="#tab-logs">Security &amp; Log</a></li>
+            </ul>
+            <button id="btn-toggle-inspector" class="btn-flat btn-icon waves-effect" title="Collapse/Expand Inspector">
+              <i class="material-icons">keyboard_arrow_down</i>
+            </button>
+          </div>
+
+          <div class="inspector-body">
+            <div id="tab-general" class="tab-panel">
+              <div id="general-content" class="general-grid">
+                <div class="muted-hint">Select a torrent to inspect metadata and controls.</div>
+              </div>
+            </div>
+
+            <div id="tab-files" class="tab-panel">
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th>File Path</th>
+                    <th class="right-align">Size</th>
+                    <th class="right-align">Progress</th>
+                    <th class="right-align">Priority</th>
+                  </tr>
+                </thead>
+                <tbody id="files-tbody"></tbody>
+              </table>
+            </div>
+
+            <div id="tab-trackers" class="tab-panel">
+              <div class="panel-toolbar">
+                <button id="btn-reannounce" class="btn btn-small waves-effect waves-light primary-btn">
+                  <i class="material-icons left">refresh</i>Force Reannounce
+                </button>
+              </div>
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th>Tracker URL</th>
+                    <th class="center-align">Tier</th>
+                    <th class="center-align">Fails</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="trackers-tbody"></tbody>
+              </table>
+            </div>
+
+            <div id="tab-peers" class="tab-panel">
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th>IP Address</th>
+                    <th>Client</th>
+                    <th class="right-align">Progress</th>
+                    <th class="right-align">Down</th>
+                    <th class="right-align">Up</th>
+                  </tr>
+                </thead>
+                <tbody id="peers-tbody"></tbody>
+              </table>
+            </div>
+
+            <div id="tab-speed" class="tab-panel">
+              <div class="canvas-wrap">
+                <canvas id="speed-canvas"></canvas>
+              </div>
+            </div>
+
+            <div id="tab-logs" class="tab-panel">
+              <div id="events-log" class="events-log"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="footer-pill" id="footer-failsafe">
+          <i class="material-icons tiny">verified_user</i>
+          <span>Fail-Safe: Armed</span>
+        </span>
+        <span class="footer-item" id="footer-dht">DHT: 0 nodes</span>
+        <span class="footer-item" id="footer-portable">Mode: Portable (Data/)</span>
+      </div>
+      <div class="footer-right">
+        <span class="footer-rate down" id="footer-down">D: 0 B/s</span>
+        <span class="footer-rate up" id="footer-up">U: 0 B/s</span>
+        <span class="footer-item" id="footer-totals">Session: 0 B / 0 B</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ADD MAGNET MODAL -->
+  <div id="modal-magnet" class="modal">
+    <div class="modal-header">
+      <h6><i class="material-icons left">link</i>Add Magnet Link</h6>
+      <button class="btn-flat modal-close"><i class="material-icons">close</i></button>
+    </div>
+    <div class="modal-content">
+      <div class="row">
+        <div class="input-field col s12">
+          <textarea id="magnet-uri" class="materialize-textarea" placeholder="magnet:?xt=urn:btih:..."></textarea>
+          <label for="magnet-uri" class="active">Magnet URI</label>
+        </div>
+        <div class="input-field col s12 m9">
+          <input id="magnet-save-path" type="text">
+          <label for="magnet-save-path" class="active">Save Directory</label>
+        </div>
+        <div class="col s12 m3 modal-browse-col">
+          <button id="btn-magnet-browse" type="button" class="btn waves-effect waves-light primary-btn full-width">Browse</button>
+        </div>
+        <div class="col s12 m6">
+          <label>
+            <input type="checkbox" id="magnet-paused" class="filled-in">
+            <span>Add in paused state</span>
+          </label>
+        </div>
+        <div class="col s12 m6">
+          <label>
+            <input type="checkbox" id="magnet-sequential" class="filled-in">
+            <span>Download sequentially</span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="modal-close btn-flat waves-effect">Cancel</button>
+      <button id="btn-magnet-submit" type="button" class="btn waves-effect waves-light primary-btn">Add Magnet</button>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="modal-delete" class="modal">
+    <div class="modal-header">
+      <h6><i class="material-icons left">delete_forever</i>Remove Torrent</h6>
+      <button class="btn-flat modal-close"><i class="material-icons">close</i></button>
+    </div>
+    <div class="modal-content">
+      <p id="delete-target-label">Remove the selected torrent from PCA-TORRENT?</p>
+      <p>
+        <label>
+          <input type="checkbox" id="delete-files-check" class="filled-in">
+          <span>Also permanently delete downloaded files from disk</span>
+        </label>
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="modal-close btn-flat waves-effect">Cancel</button>
+      <button id="btn-delete-confirm" type="button" class="btn waves-effect waves-light danger-btn">Remove</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="modal-settings" class="modal">
+    <div class="modal-header">
+      <h6><i class="material-icons left">settings</i>PCA-TORRENT Settings</h6>
+      <button class="btn-flat modal-close"><i class="material-icons">close</i></button>
+    </div>
+    <div class="modal-content">
+      <div class="row">
+        <div class="col s12"><h6 class="settings-section-title">Downloads &amp; Queue</h6></div>
+        <div class="input-field col s12 m9">
+          <input id="set-download-dir" type="text">
+          <label for="set-download-dir" class="active">Default Download Directory</label>
+        </div>
+        <div class="col s12 m3 modal-browse-col">
+          <button id="btn-set-browse-dir" type="button" class="btn waves-effect waves-light primary-btn full-width">Browse</button>
+        </div>
+        <div class="input-field col s12 m6">
+          <input id="set-down-limit" type="number" min="0">
+          <label for="set-down-limit" class="active">Download Limit (KB/s, 0 = Unlimited)</label>
+        </div>
+        <div class="input-field col s12 m6">
+          <input id="set-up-limit" type="number" min="0">
+          <label for="set-up-limit" class="active">Upload Limit (KB/s, 0 = Unlimited)</label>
+        </div>
+        <div class="input-field col s12 m6">
+          <input id="set-max-down" type="number" min="1" max="100">
+          <label for="set-max-down" class="active">Max Active Downloads</label>
+        </div>
+        <div class="input-field col s12 m6">
+          <input id="set-max-seed" type="number" min="0" max="200">
+          <label for="set-max-seed" class="active">Max Active Seeds</label>
+        </div>
+
+        <div class="col s12"><h6 class="settings-section-title">Network, Security &amp; Fail-Safes</h6></div>
+        <div class="input-field col s12 m6">
+          <input id="set-port" type="number" min="1024" max="65535">
+          <label for="set-port" class="active">Listen Port</label>
+        </div>
+        <div class="input-field col s12 m6">
+          <select id="set-encryption">
+            <option value="forced">Forced (Require Encryption)</option>
+            <option value="enabled">Enabled (Prefer Encryption)</option>
+            <option value="disabled">Disabled</option>
+          </select>
+          <label>Peer Protocol Encryption</label>
+        </div>
+        <div class="input-field col s12 m6">
+          <input id="set-interface" type="text" placeholder="Optional IPv4/IPv6 bind IP">
+          <label for="set-interface" class="active">Bind Interface IP (Kill-Switch)</label>
+        </div>
+        <div class="input-field col s12 m6">
+          <input id="set-low-disk" type="number" min="100">
+          <label for="set-low-disk" class="active">Low-Disk Auto-Pause Threshold (MB)</label>
+        </div>
+        <div class="input-field col s12 m9">
+          <input id="set-blocklist" type="text" placeholder="Optional .p2p or CIDR blocklist file">
+          <label for="set-blocklist" class="active">IP Blocklist Path</label>
+        </div>
+        <div class="col s12 m3 modal-browse-col">
+          <button id="btn-set-browse-blocklist" type="button" class="btn waves-effect waves-light primary-btn full-width">Browse</button>
+        </div>
+
+        <div class="col s12 m4">
+          <label><input type="checkbox" id="set-dht" class="filled-in"><span>Enable DHT</span></label>
+        </div>
+        <div class="col s12 m4">
+          <label><input type="checkbox" id="set-upnp" class="filled-in"><span>Enable UPnP / NAT-PMP</span></label>
+        </div>
+        <div class="col s12 m4">
+          <label><input type="checkbox" id="set-anon" class="filled-in"><span>Anonymous Mode</span></label>
+        </div>
+        <div class="col s12 m4">
+          <label><input type="checkbox" id="set-killswitch" class="filled-in"><span>Interface Kill-Switch</span></label>
+        </div>
+        <div class="col s12 m4">
+          <label><input type="checkbox" id="set-seq-default" class="filled-in"><span>Sequential by Default</span></label>
+        </div>
+        <div class="col s12 m4">
+          <label><input type="checkbox" id="set-start-paused" class="filled-in"><span>Start Torrents Paused</span></label>
+        </div>
+
+        <div class="col s12"><h6 class="settings-section-title">Appearance</h6></div>
+        <div class="input-field col s12 m6">
+          <select id="set-theme">
+            <option value="dark">Material Dark</option>
+            <option value="light">Material Light</option>
+            <option value="tactical-green">Tactical Green</option>
+          </select>
+          <label>Color Theme</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="modal-close btn-flat waves-effect">Cancel</button>
+      <button id="btn-settings-save" type="button" class="btn waves-effect waves-light primary-btn">Save Settings</button>
+    </div>
+  </div>
+
+  <script src="vendor/materialize.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

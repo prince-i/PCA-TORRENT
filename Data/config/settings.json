@@ -1,0 +1,22 @@
+{
+  "anonymous_mode": false,
+  "download_dir": "C:\\Users\\USER\\Desktop\\DEV\\PYTHON\\PCA-TORRENT\\Data\\downloads",
+  "download_limit_kbps": 0,
+  "enable_dht": true,
+  "enable_lsd": true,
+  "enable_natpmp": true,
+  "enable_pex": true,
+  "enable_upnp": true,
+  "encryption_policy": "enabled",
+  "ip_blocklist_path": "",
+  "kill_switch_enabled": true,
+  "listen_interface": "",
+  "listen_port": 51413,
+  "low_disk_threshold_mb": 1024,
+  "max_active_downloads": 5,
+  "max_active_seeds": 5,
+  "sequential_default": false,
+  "start_paused": false,
+  "theme": "tactical-green",
+  "upload_limit_kbps": 0
+}

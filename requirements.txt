@@ -1,0 +1,3 @@
+libtorrent==2.1.3
+pywebview==6.2.1
+pytest==9.2.0

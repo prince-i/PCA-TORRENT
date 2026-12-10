@@ -1,0 +1,5 @@
+2026-12-08 18:17:23,855 [INFO] pca_torrent.engine: [ENGINE] PCA-TORRENT 1.0.0 engine initialized in portable mode.
+2026-12-08 18:17:33,212 [INFO] pca_torrent.engine: [TRANSFER] Added torrent: Alpha (2026) [720p] [WEBRip] [YTS.GG - YTS.BZ]
+2026-12-08 18:23:55,669 [INFO] pca_torrent.engine: [CONTROL] Started hash recheck for a2932db2.
+2026-12-08 18:25:22,329 [INFO] pca_torrent.engine: [CONTROL] Removed 'Alpha (2026) [720p] [WEBRip] [YTS.GG - YTS.BZ]' and deleted local files.
+2026-12-08 18:25:23,189 [INFO] pca_torrent.engine: [ENGINE] Engine shutdown complete.
